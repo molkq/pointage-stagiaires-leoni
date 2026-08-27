@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pointage</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="card">
+    <h1>Pointage de présence</h1>
+    <div id="content">Vérification du QR code...</div>
+  </div>
+
+  <script>
+    // Récupère le token depuis l'URL, ex: pointage.html?token=abcd1234
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("token");
+    const content = document.getElementById("content");
+
+    async function verifyAndShowForm() {
+      if (!token) {
+        content.innerHTML = `<div class="message error">Aucun token trouvé. Merci de scanner le QR affiché à l'entrée.</div>`;
+        return;
+      }
+
+      const res = await fetch(`/api/token/verify?token=${encodeURIComponent(token)}`);
+      const data = await res.json();
+
+      if (!data.valid) {
+        content.innerHTML = `<div class="message error">Ce QR code n'est plus valide. Demandez à rafraîchir l'écran d'entrée.</div>`;
+        return;
+      }
+
+      content.innerHTML = `
+        <p>Entrez votre matricule pour confirmer votre présence :</p>
+        <form id="formPointage">
+          <input type="text" id="matricule" placeholder="Matricule (ex: STG001)" required />
+          <button type="submit">Confirmer ma présence</button>
+        </form>
+        <div id="resultat"></div>
+      `;
+
+      document.getElementById("formPointage").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const matricule = document.getElementById("matricule").value.trim();
+
+        const res = await fetch("/api/pointages", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ matricule, token }),
+        });
+        const result = await res.json();
+        const resultDiv = document.getElementById("resultat");
+
+        if (res.ok) {
+          const statutClass = result.statut === "en retard" ? "statut-retard" : "statut-present";
+          resultDiv.innerHTML = `<div class="message success">
+            Présence enregistrée pour ${result.prenom} ${result.nom} à ${result.heure}.<br/>
+            Statut : <span class="${statutClass}">${result.statut}</span>
+          </div>`;
+          document.getElementById("formPointage").style.display = "none";
+        } else {
+          resultDiv.innerHTML = `<div class="message error">${result.error}</div>`;
+        }
+      });
+    }
+
+    verifyAndShowForm();
+  </script>
+</body>
+</html>

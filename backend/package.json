@@ -1,0 +1,15 @@
+{
+  "name": "pointage-backend",
+  "version": "1.0.0",
+  "description": "API de pointage numérique des stagiaires - Leoni Maasedine",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node db/seed.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.3.0",
+    "express": "^4.19.2",
+    "qrcode": "^1.5.4"
+  }
+}

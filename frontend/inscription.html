@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Inscription stagiaire</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="card">
+    <h1>Inscription (1er jour uniquement)</h1>
+    <form id="formInscription">
+      <input type="text" id="matricule" placeholder="Matricule" required />
+      <input type="text" id="nom" placeholder="Nom" required />
+      <input type="text" id="prenom" placeholder="Prénom" required />
+      <input type="email" id="email" placeholder="Email" />
+      <input type="text" id="projet" placeholder="Projet de stage" />
+      <select id="encadrantId">
+        <option value="">-- Sélectionner un encadrant --</option>
+      </select>
+      <button type="submit">S'inscrire</button>
+    </form>
+    <div id="message"></div>
+  </div>
+
+  <script>
+    // Remplit la liste déroulante des encadrants au chargement
+    async function loadEncadrants() {
+      const res = await fetch("/api/encadrants");
+      const encadrants = await res.json();
+      const select = document.getElementById("encadrantId");
+      encadrants.forEach((e) => {
+        const opt = document.createElement("option");
+        opt.value = e.id;
+        opt.textContent = `${e.prenom} ${e.nom}`;
+        select.appendChild(opt);
+      });
+    }
+    loadEncadrants();
+
+    document.getElementById("formInscription").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const body = {
+        matricule: document.getElementById("matricule").value.trim(),
+        nom: document.getElementById("nom").value.trim(),
+        prenom: document.getElementById("prenom").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        projet: document.getElementById("projet").value.trim(),
+        encadrantId: document.getElementById("encadrantId").value || null,
+      };
+
+      const res = await fetch("/api/stagiaires", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      const msgDiv = document.getElementById("message");
+
+      if (res.ok) {
+        msgDiv.innerHTML = `<div class="message success">Inscription réussie ! Vous pouvez maintenant pointer avec votre matricule chaque jour.</div>`;
+        document.getElementById("formInscription").reset();
+      } else {
+        msgDiv.innerHTML = `<div class="message error">${data.error}</div>`;
+      }
+    });
+  </script>
+</body>
+</html>

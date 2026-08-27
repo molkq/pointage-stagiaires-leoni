@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Pointage - Écran d'entrée</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <div class="card">
+    <h1>Leoni Maasedine — Pointage stagiaires</h1>
+    <p>Scannez ce QR code avec votre smartphone pour pointer votre présence.</p>
+    <div class="qr-box">
+      <img id="qrImage" src="" alt="QR code du jour" />
+    </div>
+    <p class="date-label" id="dateLabel">Chargement...</p>
+    <p><a href="inscription.html">Première fois ? Inscrivez-vous ici</a></p>
+  </div>
+
+  <script>
+    // Va chercher le QR du jour au chargement de la page.
+    // Le token change chaque jour côté serveur : recharger cette page suffit pour avoir le bon QR.
+    async function loadToken() {
+      try {
+        const res = await fetch("/api/token/current");
+        const data = await res.json();
+        document.getElementById("qrImage").src = data.qrImage;
+        document.getElementById("dateLabel").textContent = "Valable pour le " + data.dateValidite;
+      } catch (err) {
+        document.getElementById("dateLabel").textContent = "Erreur de chargement du QR code.";
+      }
+    }
+    loadToken();
+    // Recharge automatiquement toutes les 5 minutes, utile si l'écran reste allumé après minuit.
+    setInterval(loadToken, 5 * 60 * 1000);
+  </script>
+</body>
+</html>

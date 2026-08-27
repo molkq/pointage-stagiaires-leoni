@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin - Présences</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <style>.card { max-width: 800px; }</style>
+</head>
+<body>
+  <div class="card">
+    <h1>Tableau de bord - Présences</h1>
+    <input type="date" id="datePicker" />
+    <button onclick="loadPointages()">Afficher</button>
+    <button onclick="exportCsv()" style="margin-top:10px; background:#375623;">Exporter en CSV</button>
+
+    <table>
+      <thead>
+        <tr><th>Matricule</th><th>Nom</th><th>Prénom</th><th>Heure</th><th>Statut</th></tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <p id="emptyMsg" style="color:#888;"></p>
+  </div>
+
+  <script>
+    // Initialise le sélecteur de date sur aujourd'hui
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById("datePicker").value = today;
+
+    async function loadPointages() {
+      const date = document.getElementById("datePicker").value;
+      const res = await fetch(`/api/pointages?date=${date}`);
+      const rows = await res.json();
+
+      const tbody = document.getElementById("tableBody");
+      tbody.innerHTML = "";
+      document.getElementById("emptyMsg").textContent = rows.length === 0 ? "Aucun pointage pour cette date." : "";
+
+      rows.forEach((r) => {
+        const statutClass = r.statut === "en retard" ? "statut-retard" : "statut-present";
+        tbody.innerHTML += `
+          <tr>
+            <td>${r.matricule}</td>
+            <td>${r.nom}</td>
+            <td>${r.prenom}</td>
+            <td>${r.heure_pointage}</td>
+            <td class="${statutClass}">${r.statut}</td>
+          </tr>`;
+      });
+    }
+
+    function exportCsv() {
+      const date = document.getElementById("datePicker").value;
+      window.location.href = `/api/pointages/export?date=${date}`;
+    }
+
+    loadPointages();
+  </script>
+</body>
+</html>
