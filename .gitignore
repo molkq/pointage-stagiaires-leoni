@@ -1,0 +1,4 @@
+backend/node_modules/
+backend/database/pointage.db
+.DS_Store
+Thumbs.db
